@@ -39,11 +39,12 @@ export default async function ProfilePage() {
 
   return (
     <>
-      <div className="max-w-md mx-auto min-h-svh flex flex-col pb-24">
-        {/* 顶部标题区域 - 简约风格 */}
-        <div className="px-6 pt-8 pb-6">
+      {/* 【布局优化】固定高度容器，只让内容区域滚动 */}
+      <div className="max-w-md mx-auto h-svh flex flex-col">
+        {/* 顶部固定区域 */}
+        <div className="flex-shrink-0 px-6 pt-8 pb-4">
           <h2 className="text-3xl font-bold text-white mb-6">我的</h2>
-          
+
           {/* 个人信息卡片 */}
           <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 shadow-lg">
             <div className="flex items-center justify-between mb-4">
@@ -60,8 +61,9 @@ export default async function ProfilePage() {
           </div>
         </div>
 
-        {/* 菜单与偏好设置 - 统一简洁的卡片风格 */}
-        <div className="px-6 space-y-3">
+        {/* 可滚动内容区域 */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+          <div className="space-y-3 pt-2">
           {/* 游戏记录 */}
           <a 
             href="/profile/history" 
@@ -107,6 +109,7 @@ export default async function ProfilePage() {
           {/* 退出登录 */}
           <div className="w-full rounded-2xl bg-white/5 backdrop-blur-xl border border-white/10 p-5 flex items-center justify-center">
             <LogoutButton />
+          </div>
           </div>
         </div>
       </div>

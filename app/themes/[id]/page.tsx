@@ -30,8 +30,9 @@ export default async function ThemeDetailPage({ params }: Params) {
   }
 
   return (
-    <div className="max-w-md mx-auto min-h-svh flex flex-col pb-24 px-6">
-      <div className="glass px-6 pt-4 pb-6 rounded-b-3xl -mx-6 mb-6">
+    <div className="max-w-md mx-auto h-svh flex flex-col">
+      {/* 顶部固定区域 */}
+      <div className="flex-shrink-0 glass px-6 pt-4 pb-6 rounded-b-3xl">
         <div className="flex items-center justify-between mb-6">
           <Link href="/themes" className="text-white/80 hover:text-white flex items-center space-x-2">
             <ArrowLeft className="w-5 h-5" />
@@ -42,7 +43,9 @@ export default async function ThemeDetailPage({ params }: Params) {
         </div>
       </div>
 
-      <div className="space-y-4">
+      {/* 可滚动内容区域 */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+        <div className="space-y-4 pt-6">
         <div className="glass rounded-2xl p-5">
           <h3 className="text-lg font-bold mb-4">主题信息</h3>
           <form action={updateTheme} className="space-y-4">
@@ -149,6 +152,7 @@ export default async function ThemeDetailPage({ params }: Params) {
         </div>
 
         {/* AI 生成任务卡片已移除，改为在“添加任务”区域内的内嵌按钮 */}
+        </div>
       </div>
     </div>
   );

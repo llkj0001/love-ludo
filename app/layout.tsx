@@ -23,16 +23,17 @@ export default function RootLayout({
   return (
     <html lang="zh-CN" suppressHydrationWarning>
       <body className={`${GeistSans.className} antialiased bg-background text-foreground`}>
-  <ThemeProvider
-    attribute="class"
-    defaultTheme="system"
-    enableSystem
-    disableTransitionOnChange
-  >
-    <div className="pb-16">{children}</div>
-    <BottomNav />
-  </ThemeProvider>
-</body>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="system"
+          enableSystem
+          disableTransitionOnChange
+        >
+          {/* 【布局优化】去掉pb-16包裹层，让每个page自己控制布局 */}
+          {children}
+          <BottomNav />
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

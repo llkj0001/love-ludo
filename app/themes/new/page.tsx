@@ -7,16 +7,22 @@ import { ArrowLeft } from "lucide-react";
 
 export default function NewThemePage() {
   return (
-    <div className="max-w-md mx-auto min-h-svh flex flex-col p-6 pb-24">
-      <div className="flex items-center justify-between mb-6 pt-4">
-        <Link href="/themes" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <h2 className="text-xl font-bold">创建新主题</h2>
-        <div className="w-10" />
+    <div className="max-w-md mx-auto h-svh flex flex-col">
+      {/* 顶部固定区域 */}
+      <div className="flex-shrink-0 px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between mb-6">
+          <Link href="/themes" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <h2 className="text-xl font-bold">创建新主题</h2>
+          <div className="w-10" />
+        </div>
       </div>
 
-      <div className="glass rounded-2xl p-6">
+      {/* 可滚动内容区域 */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+        <div className="space-y-6">
+          <div className="glass rounded-2xl p-6">
         <p className="text-sm text-gray-400 mb-6">创建一个新的任务主题，可以包含多个相关任务</p>
 
         <form action={createTheme} className="space-y-4">
@@ -64,16 +70,18 @@ export default function NewThemePage() {
         </form>
       </div>
 
-      <div className="mt-6 glass rounded-xl p-4">
-        <h3 className="text-sm font-semibold mb-2 flex items-center">
-          <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand-pink mr-2"></span>
-          提示
-        </h3>
-        <ul className="text-xs text-gray-400 space-y-1.5 ml-3.5">
-          <li>• 创建主题后可以在主题详情页添加任务</li>
-          <li>• 每个主题可以包含多个相关任务</li>
-          <li>• 游戏中会根据选择的主题随机抽取任务</li>
-        </ul>
+          <div className="glass rounded-xl p-4">
+            <h3 className="text-sm font-semibold mb-2 flex items-center">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-brand-pink mr-2"></span>
+              提示
+            </h3>
+            <ul className="text-xs text-gray-400 space-y-1.5 ml-3.5">
+              <li>• 创建主题后可以在主题详情页添加任务</li>
+              <li>• 每个主题可以包含多个相关任务</li>
+              <li>• 游戏中会根据选择的主题随机抽取任务</li>
+            </ul>
+          </div>
+        </div>
       </div>
     </div>
   );

@@ -16,28 +16,34 @@ export default async function LobbyPage({ searchParams }: { searchParams?: { err
     <>
       {/* 首次进入首页时的偏好设置弹窗（仅登录用户，且偏好未完善时提示） */}
       <PreferencesModal />
-      <div className="max-w-md mx-auto min-h-svh flex flex-col p-6 pb-24">
-        {/* 顶部提示小字 */}
-        <p className="text-xs text-white/60 text-center mb-2">
-          将网站添加到主屏幕可以获得近似app的体验哦~
-        </p>
-        <div className="flex items-center justify-between mb-6 pt-4">
-          <div>
-            <h2 className="text-2xl font-bold">首页</h2>
-            <p className="text-sm text-gray-400 mt-1">找到你的对手，开始游戏</p>
+      {/* 【布局优化】固定高度容器，只让内容区域滚动 */}
+      <div className="max-w-md mx-auto h-svh flex flex-col">
+        {/* 顶部固定区域 */}
+        <div className="flex-shrink-0 px-6 pt-6 pb-4">
+          {/* 顶部提示小字 */}
+          <p className="text-xs text-white/60 text-center mb-2">
+            将网站添加到主屏幕可以获得近似app的体验哦~
+          </p>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h2 className="text-2xl font-bold">首页</h2>
+              <p className="text-sm text-gray-400 mt-1">找到你的对手，开始游戏</p>
+            </div>
+            <Link
+              href="https://github.com/woniu9524/love-ludo"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-10 h-10 bg-white rounded-xl flex items-center justify-center hover:bg-white/90 transition-all"
+              aria-label="GitHub 仓库"
+            >
+              <Github className="w-5 h-5 text-black" />
+            </Link>
           </div>
-          <Link
-            href="https://github.com/woniu9524/love-ludo"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-10 h-10 bg-white rounded-xl flex items-center justify-center hover:bg-white/90 transition-all"
-            aria-label="GitHub 仓库"
-          >
-            <Github className="w-5 h-5 text-black" />
-          </Link>
         </div>
 
-        <div className="space-y-6">
+        {/* 可滚动内容区域 */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+          <div className="space-y-6 pt-2">
           {errorMessage && (
             <div className="rounded-2xl border border-red-500/30 bg-red-500/10 backdrop-blur p-4 text-sm text-red-300">
               {errorMessage}
@@ -137,6 +143,7 @@ export default async function LobbyPage({ searchParams }: { searchParams?: { err
                 加入房间
               </Button>
             </form>
+          </div>
           </div>
         </div>
       </div>

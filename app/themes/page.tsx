@@ -10,22 +10,25 @@ export default async function ThemesPage() {
 
   return (
     <>
-      <div className="max-w-md mx-auto min-h-svh flex flex-col pb-24">
-        {/* 顶部标题区域 - 简约风格 */}
-        <div className="px-6 pt-8 pb-6">
+      {/* 【布局优化】固定高度容器，只让内容区域滚动，避免nav和tabbar被滚走 */}
+      <div className="max-w-md mx-auto h-svh flex flex-col">
+        {/* 顶部固定区域 */}
+        <div className="flex-shrink-0 px-6 pt-8 pb-4">
           <h2 className="text-3xl font-bold text-white mb-6">主题库</h2>
-          
+
           {/* 创建主题按钮 */}
           <Link
             href="/themes/new"
-            className="flex items-center justify-center space-x-2 w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 active:scale-[0.98] no-underline mb-6"
+            className="flex items-center justify-center space-x-2 w-full h-12 bg-gradient-to-r from-pink-500 to-purple-600 rounded-2xl shadow-lg hover:shadow-xl transition-all duration-200 active:scale-[0.98] no-underline"
           >
             <Plus className="w-5 h-5 text-white" />
             <span className="text-white font-semibold">创建新主题</span>
           </Link>
+        </div>
 
-          {/* 主题列表 */}
-          <div className="space-y-3">
+        {/* 可滚动内容区域 */}
+        <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+          <div className="space-y-3 pt-2">
             {themes.length === 0 && (
               <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-8 text-center">
                 <div className="w-16 h-16 mx-auto mb-4 bg-white/5 rounded-2xl flex items-center justify-center">
@@ -37,9 +40,9 @@ export default async function ThemesPage() {
             )}
 
             {themes.map((t) => (
-              <Link 
-                key={t.id} 
-                href={`/themes/${t.id}`} 
+              <Link
+                key={t.id}
+                href={`/themes/${t.id}`}
                 className="block bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-all duration-200 active:scale-[0.98] no-underline"
               >
                 <div className="flex items-start justify-between mb-2">
