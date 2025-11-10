@@ -63,21 +63,18 @@ export default async function LobbyPage({ searchParams }: { searchParams: Promis
             <form action={createRoom} className="space-y-4">
               <div>
                 <Label className="block text-sm text-gray-300 mb-2">选择主题</Label>
-                {/* 【样式优化】美化下拉框，使用深色背景和更好的视觉效果 */}
+                {/* 【样式优化】美化下拉框，深色背景 */}
                 <div className="glass rounded-xl p-3 flex items-center space-x-2 relative">
                   <Layers className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <select
                     id="player1_theme_id"
                     name="player1_theme_id"
-                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2"
-                    style={{
-                      colorScheme: 'dark',
-                    }}
+                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2 [&>option]:bg-gray-800 [&>option]:text-white"
                     required
                   >
-                    <option value="" disabled>请选择</option>
+                    <option value="" disabled className="bg-gray-800 text-gray-400">请选择</option>
                     {themes.map((t) => (
-                      <option key={t.id} value={t.id}>
+                      <option key={t.id} value={t.id} className="bg-gray-800 text-white">
                         {t.title}
                       </option>
                     ))}
@@ -107,21 +104,18 @@ export default async function LobbyPage({ searchParams }: { searchParams: Promis
             <form action={joinRoom} className="space-y-4">
               <div>
                 <Label className="block text-sm text-gray-300 mb-2">选择主题</Label>
-                {/* 【样式优化】美化下拉框，使用深色背景和更好的视觉效果 */}
+                {/* 【样式优化】美化下拉框，深色背景 */}
                 <div className="glass rounded-xl p-3 flex items-center space-x-2 relative">
                   <Layers className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <select
                     id="player2_theme_id"
                     name="player2_theme_id"
-                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2"
-                    style={{
-                      colorScheme: 'dark',
-                    }}
+                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2 [&>option]:bg-gray-800 [&>option]:text-white"
                     required
                   >
-                    <option value="" disabled>请选择</option>
+                    <option value="" disabled className="bg-gray-800 text-gray-400">请选择</option>
                     {themes.map((t) => (
-                      <option key={t.id} value={t.id}>
+                      <option key={t.id} value={t.id} className="bg-gray-800 text-white">
                         {t.title}
                       </option>
                     ))}

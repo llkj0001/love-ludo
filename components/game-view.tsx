@@ -202,7 +202,11 @@ export default function GameView({ session, userId }: { session: GameSession; us
   function handleRoll() {
     if (!canRoll) return;
     startTransition(async () => {
-      await rollDice(session.id);
+      const result = await rollDice(session.id);
+      if (!result.success) {
+        console.error("掷骰子失败:", result.error);
+        alert(`掷骰子失败: ${result.error || "未知错误"}`);
+      }
     });
   }
   async function onExecutorConfirm() {

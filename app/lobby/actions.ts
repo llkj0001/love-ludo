@@ -189,8 +189,81 @@ export async function setMyTheme(formData: FormData): Promise<void> {
   revalidatePath(`/lobby/${roomId}`);
 }
 
+/**
+ * 【权限控制】退出房间
+ * - 如果是房主（player1）退出且有房员（player2），则转移房主权限
+ * - 如果是房员（player2）退出，只移除该玩家
+ * - 如果房间变空，删除房间
+ */
+export async function leaveRoom(roomId: string): Promise<void> {
+  const { supabase, user } = await requireUser();
+
+  const { data: room, error: fetchErr } = await supabase
+    .from("rooms")
+    .select("id,player1_id,player2_id,player1_nickname,player2_nickname,player1_theme_id,player2_theme_id,status")
+    .eq("id", roomId)
+    .single();
+
+  if (fetchErr || !room) {
+    // 房间不存在或已删除，直接返回
+    return;
+  }
+
+  const iAmPlayer1 = user.id === room.player1_id;
+  const iAmPlayer2 = user.id === room.player2_id;
+
+  if (!iAmPlayer1 && !iAmPlayer2) {
+    // 不是房间成员，直接返回
+    return;
+  }
+
+  // 【场景1】房主（player1）退出
+  if (iAmPlayer1) {
+    if (room.player2_id) {
+      // 有房员，转移房主权限：player2 -> player1
+      const { error: transferErr } = await supabase
+        .from("rooms")
+        .update({
+          player1_id: room.player2_id,
+          player1_nickname: room.player2_nickname,
+          player1_theme_id: room.player2_theme_id,
+          player2_id: null,
+          player2_nickname: null,
+          player2_theme_id: null,
+        })
+        .eq("id", roomId);
+
+      if (transferErr) console.error("转移房主权限失败:", transferErr);
+    } else {
+      // 没有房员，删除房间
+      const { error: deleteErr } = await supabase
+        .from("rooms")
+        .delete()
+        .eq("id", roomId);
+
+      if (deleteErr) console.error("删除房间失败:", deleteErr);
+    }
+  }
+  // 【场景2】房员（player2）退出
+  else if (iAmPlayer2) {
+    const { error: leaveErr } = await supabase
+      .from("rooms")
+      .update({
+        player2_id: null,
+        player2_nickname: null,
+        player2_theme_id: null,
+      })
+      .eq("id", roomId);
+
+    if (leaveErr) console.error("退出房间失败:", leaveErr);
+  }
+
+  revalidatePath("/lobby");
+  revalidatePath(`/lobby/${roomId}`);
+}
+
 export async function startGame(formData: FormData): Promise<void> {
-  const { supabase } = await requireUser();
+  const { supabase, user } = await requireUser();
   const roomId = String(formData.get("room_id") ?? "");
   if (!roomId) throw new Error("缺少房间 ID");
 
@@ -202,6 +275,11 @@ export async function startGame(formData: FormData): Promise<void> {
     .eq("id", roomId)
     .single();
   if (fetchErr) throw new Error(fetchErr.message);
+
+  // 【权限控制】只有房主（player1）才能开始游戏
+  if (user.id !== room.player1_id) {
+    throw new Error("只有房主才能开始游戏");
+  }
 
   if (room.status !== "waiting") throw new Error("房间状态不可开始");
   if (!room.player1_id || !room.player2_id) throw new Error("玩家未齐");

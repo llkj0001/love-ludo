@@ -159,7 +159,18 @@ export async function rollDice(sessionId: string): Promise<{
   if (fetchErr) return { success: false, error: fetchErr.message };
   if (!session) return { success: false, error: "会话不存在" };
   if (session.status !== "playing") return { success: false, error: "游戏未处于进行中" };
-  if (session.current_player_id !== user.id) return { success: false, error: "当前不在你的回合" };
+
+  // 【调试日志】检查回合归属
+  console.log("[rollDice] 当前玩家ID:", session.current_player_id);
+  console.log("[rollDice] 用户ID:", user.id);
+  console.log("[rollDice] 是否匹配:", session.current_player_id === user.id);
+
+  if (session.current_player_id !== user.id) {
+    return {
+      success: false,
+      error: `当前不在你的回合 (当前玩家: ${session.current_player_id?.slice(0, 8)}..., 你的ID: ${user.id.slice(0, 8)}...)`
+    };
+  }
 
   const state = (session.game_state ?? {}) as {
     player1_position?: number;
