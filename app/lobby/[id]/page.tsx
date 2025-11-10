@@ -5,7 +5,7 @@ import { getRoomById, listAvailableThemes, setMyTheme, startGame } from "../acti
 import { createClient } from "@/lib/supabase/server";
 import CopyButton from "@/components/copy-button";
 import RoomWatcher from "@/components/room-watcher";
-import { ArrowLeft, Users, Copy, ChevronDown } from "lucide-react";
+import { ArrowLeft, Users, Copy, ChevronDown, Layers } from "lucide-react";
 
 type Params = { params: Promise<{ id: string }> };
 
