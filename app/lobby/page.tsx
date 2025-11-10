@@ -6,6 +6,9 @@ import { Users, LogIn, Layers, ChevronDown, Hash, Github } from "lucide-react";
 import PreferencesModal from "@/components/profile/preferences-modal";
 import Link from "next/link";
 
+// 【性能优化】禁用静态生成，使用动态渲染 + loading.tsx骨架屏提升体验
+export const dynamic = 'force-dynamic';
+
 export default async function LobbyPage({ searchParams }: { searchParams?: { error?: string } }) {
   const { data: themes } = await listAvailableThemes();
   const errorMessage = searchParams?.error ?? "";

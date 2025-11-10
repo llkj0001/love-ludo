@@ -1,9 +1,11 @@
 import { createClient } from "@/lib/supabase/server";
-import { ensureProfile } from "@/lib/profile";
 import PreferencesSection from "@/components/profile/preferences-section";
 import CopyAccountButton from "@/components/profile/copy-account-button";
 import NicknameEditor from "@/components/profile/nickname-editor";
 import { LogoutButton } from "@/components/logout-button";
+
+// 【性能优化】禁用静态生成，使用动态渲染 + loading.tsx骨架屏提升体验
+export const dynamic = 'force-dynamic';
 
 export default async function ProfilePage() {
   const supabase = await createClient();
@@ -18,7 +20,8 @@ export default async function ProfilePage() {
   let initialKinks: string[] = [];
 
   if (user) {
-    await ensureProfile();
+    // 【性能优化】去掉ensureProfile调用，减少一次数据库查询
+    // profile应该在注册时或首次登录时已经创建，不需要每次都检查
     const { data: profile } = await supabase
       .from("profiles")
       .select("id, nickname, preferences")

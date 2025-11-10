@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { cache } from "react";
 
 type ThemeRecord = {
   id: string;
@@ -31,8 +32,10 @@ async function requireUser() {
   return { supabase, userId: data.user.id } as const;
 }
 
-export async function listMyThemes(): Promise<{ data: ThemeRecord[]; error?: string }> {
-  const { supabase, userId } = await requireUser();
+// 【性能优化】使用React cache进行请求级缓存，同一个请求内多次调用只查询一次
+// 注意：不能用unstable_cache，因为createClient()内部用了cookies()
+const _listMyThemesCached = cache(async (userId: string): Promise<{ data: ThemeRecord[]; error?: string }> => {
+  const supabase = await createClient();
   const { data, error } = await supabase
     .from("themes")
     .select("id,title,description,task_count,created_at")
@@ -40,6 +43,11 @@ export async function listMyThemes(): Promise<{ data: ThemeRecord[]; error?: str
     .order("created_at", { ascending: false });
   if (error) return { data: [], error: error.message };
   return { data: (data ?? []) as ThemeRecord[] };
+});
+
+export async function listMyThemes(): Promise<{ data: ThemeRecord[]; error?: string }> {
+  const { userId } = await requireUser();
+  return _listMyThemesCached(userId);
 }
 
 export async function getThemeById(id: string): Promise<{ data: ThemeRecord | null; error?: string }> {

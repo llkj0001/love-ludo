@@ -2,6 +2,9 @@ import Link from "next/link";
 import { listMyThemes } from "./actions";
 import { Plus, Layers } from "lucide-react";
 
+// 【性能优化】禁用静态生成，使用动态渲染 + loading.tsx骨架屏提升体验
+export const dynamic = 'force-dynamic';
+
 export default async function ThemesPage() {
   const { data: themes } = await listMyThemes();
 

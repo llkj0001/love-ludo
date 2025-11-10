@@ -22,8 +22,10 @@ export function BottomNav() {
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-white/5 backdrop-blur-2xl border-t border-white/10 z-40 shadow-[0_-4px_16px_rgba(0,0,0,0.1)]">
       <div className="max-w-md mx-auto px-8 py-3 flex justify-around">
+        {/* 【性能优化】显式启用prefetch，预加载页面数据 */}
         <Link
           href="/lobby"
+          prefetch={true}
           className={`flex flex-col items-center space-y-1.5 transition-all duration-200 active:scale-95 ${
             isActive("/lobby") ? "text-brand-pink" : "text-white/50 hover:text-white/70"
           }`}
@@ -35,6 +37,7 @@ export function BottomNav() {
         </Link>
         <Link
           href="/themes"
+          prefetch={true}
           className={`flex flex-col items-center space-y-1.5 transition-all duration-200 active:scale-95 ${
             isActive("/themes") ? "text-brand-pink" : "text-white/50 hover:text-white/70"
           }`}
@@ -46,6 +49,7 @@ export function BottomNav() {
         </Link>
         <Link
           href="/profile"
+          prefetch={true}
           className={`flex flex-col items-center space-y-1.5 transition-all duration-200 active:scale-95 ${
             isActive("/profile") ? "text-brand-pink" : "text-white/50 hover:text-white/70"
           }`}
