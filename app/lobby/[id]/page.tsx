@@ -118,22 +118,27 @@ export default async function LobbyRoomPage({ params }: Params) {
               <input type="hidden" name="room_id" value={room.id} />
               <div>
                 <Label className="block text-sm text-gray-300 mb-2">选择主题</Label>
+                {/* 【样式优化】美化下拉框，使用深色背景和更好的视觉效果 */}
                 <div className="glass rounded-xl p-3 flex items-center space-x-2 relative">
+                  <Layers className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <select
                     id="theme_id"
                     name="theme_id"
-                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none"
+                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2"
+                    style={{
+                      colorScheme: 'dark',
+                    }}
                     defaultValue={myRole === "player1" ? room.player1_theme_id ?? "" : room.player2_theme_id ?? ""}
                     required
                   >
-                    <option value="" className="bg-gray-800">请选择</option>
+                    <option value="" disabled>请选择</option>
                     {themes.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-gray-800">
+                      <option key={t.id} value={t.id}>
                         {t.title}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0 pointer-events-none" />
                 </div>
               </div>
               <Button type="submit" className="w-full gradient-primary py-3 rounded-xl font-semibold text-white">

@@ -9,9 +9,11 @@ import Link from "next/link";
 // 【性能优化】禁用静态生成，使用动态渲染 + loading.tsx骨架屏提升体验
 export const dynamic = 'force-dynamic';
 
-export default async function LobbyPage({ searchParams }: { searchParams?: { error?: string } }) {
+export default async function LobbyPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  // 【Next.js 15修复】searchParams现在是Promise，必须await
+  const params = await searchParams;
   const { data: themes } = await listAvailableThemes();
-  const errorMessage = searchParams?.error ?? "";
+  const errorMessage = params?.error ?? "";
   return (
     <>
       {/* 首次进入首页时的偏好设置弹窗（仅登录用户，且偏好未完善时提示） */}
@@ -61,22 +63,26 @@ export default async function LobbyPage({ searchParams }: { searchParams?: { err
             <form action={createRoom} className="space-y-4">
               <div>
                 <Label className="block text-sm text-gray-300 mb-2">选择主题</Label>
+                {/* 【样式优化】美化下拉框，使用深色背景和更好的视觉效果 */}
                 <div className="glass rounded-xl p-3 flex items-center space-x-2 relative">
-                  <Layers className="w-5 h-5 text-gray-400" />
+                  <Layers className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <select
                     id="player1_theme_id"
                     name="player1_theme_id"
-                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none"
+                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2"
+                    style={{
+                      colorScheme: 'dark',
+                    }}
                     required
                   >
-                    <option value="" className="bg-gray-800">请选择游戏主题</option>
+                    <option value="" disabled>请选择</option>
                     {themes.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-gray-800">
+                      <option key={t.id} value={t.id}>
                         {t.title}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0 pointer-events-none" />
                 </div>
               </div>
 
@@ -101,22 +107,26 @@ export default async function LobbyPage({ searchParams }: { searchParams?: { err
             <form action={joinRoom} className="space-y-4">
               <div>
                 <Label className="block text-sm text-gray-300 mb-2">选择主题</Label>
+                {/* 【样式优化】美化下拉框，使用深色背景和更好的视觉效果 */}
                 <div className="glass rounded-xl p-3 flex items-center space-x-2 relative">
-                  <Layers className="w-5 h-5 text-gray-400" />
+                  <Layers className="w-5 h-5 text-gray-400 flex-shrink-0" />
                   <select
                     id="player2_theme_id"
                     name="player2_theme_id"
-                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none"
+                    className="flex-1 bg-transparent border-none outline-none text-white text-sm cursor-pointer appearance-none pr-2"
+                    style={{
+                      colorScheme: 'dark',
+                    }}
                     required
                   >
-                    <option value="" className="bg-gray-800">请选择游戏主题</option>
+                    <option value="" disabled>请选择</option>
                     {themes.map((t) => (
-                      <option key={t.id} value={t.id} className="bg-gray-800">
+                      <option key={t.id} value={t.id}>
                         {t.title}
                       </option>
                     ))}
                   </select>
-                  <ChevronDown className="w-4 h-4 text-gray-400" />
+                  <ChevronDown className="w-4 h-4 text-gray-400 flex-shrink-0 pointer-events-none" />
                 </div>
               </div>
 
