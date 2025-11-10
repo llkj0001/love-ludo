@@ -20,8 +20,9 @@ async function loadTemplates(): Promise<ThemeTemplate[]> {
   }
   const filePath = path.join(process.cwd(), "lib", "tasks.json");
   const content = await fs.readFile(filePath, "utf-8");
-  cachedTemplates = JSON.parse(content);
-  return cachedTemplates;
+  const parsed = JSON.parse(content) as ThemeTemplate[];
+  cachedTemplates = parsed;
+  return parsed;
 }
 
 export async function POST(_req: NextRequest) {
