@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { ensureProfile } from "@/lib/profile";
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -12,6 +11,19 @@ type ThemeTemplate = {
   tasks: string[];
 };
 
+// 【优化：缓存tasks.json内容，避免每次都读磁盘】
+let cachedTemplates: ThemeTemplate[] | null = null;
+
+async function loadTemplates(): Promise<ThemeTemplate[]> {
+  if (cachedTemplates) {
+    return cachedTemplates;
+  }
+  const filePath = path.join(process.cwd(), "lib", "tasks.json");
+  const content = await fs.readFile(filePath, "utf-8");
+  cachedTemplates = JSON.parse(content);
+  return cachedTemplates;
+}
+
 export async function POST(_req: NextRequest) {
   try {
     const supabase = await createClient();
@@ -21,18 +33,8 @@ export async function POST(_req: NextRequest) {
     }
     const userId = userData.user.id;
 
-    // 确保存在昵称档案（首次登陆自动生成）
-    try {
-      await ensureProfile();
-    } catch (e) {
-      // 忽略档案初始化失败，不影响题库导入
-      console.warn("ensureProfile failed:", e);
-    }
-
-    // 读取题库模板
-    const filePath = path.join(process.cwd(), "lib", "tasks.json");
-    const content = await fs.readFile(filePath, "utf-8");
-    const templates: ThemeTemplate[] = JSON.parse(content);
+    // 读取题库模板（优化：使用缓存，避免每次都读磁盘）
+    const templates = await loadTemplates();
 
     // 【优化1】批量查询所有已存在的主题，避免N次单独查询
     const templateTitles = templates.map(tpl => tpl.title);
@@ -122,7 +124,7 @@ export async function POST(_req: NextRequest) {
       });
     }
 
-    // 【优化5】一次性批量插入所有任务，而不是循环插入
+    // 【优化5】一次性批量插入所有任务，减少网络往返次数
     if (allTasksToInsert.length > 0) {
       const { error: insertTasksErr } = await supabase
         .from("tasks")
