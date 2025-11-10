@@ -34,66 +34,103 @@ export async function POST(_req: NextRequest) {
     const content = await fs.readFile(filePath, "utf-8");
     const templates: ThemeTemplate[] = JSON.parse(content);
 
+    // 【优化1】批量查询所有已存在的主题，避免N次单独查询
+    const templateTitles = templates.map(tpl => tpl.title);
+    const { data: existingThemes } = await supabase
+      .from("themes")
+      .select("id, title, task_count")
+      .eq("creator_id", userId)
+      .in("title", templateTitles);
+
+    const existingThemeMap = new Map(
+      (existingThemes || []).map(theme => [theme.title, theme])
+    );
+
+    // 【优化2】批量插入所有不存在的主题
+    const newThemes = templates
+      .filter(tpl => !existingThemeMap.has(tpl.title))
+      .map(tpl => ({
+        title: tpl.title,
+        description: tpl.description ?? null,
+        creator_id: userId,
+        is_public: false,
+        task_count: tpl.tasks?.length ?? 0,
+      }));
+
+    if (newThemes.length > 0) {
+      const { data: insertedThemes, error: insertThemeErr } = await supabase
+        .from("themes")
+        .insert(newThemes)
+        .select("id, title, task_count");
+
+      if (insertThemeErr) {
+        return NextResponse.json({ error: insertThemeErr.message }, { status: 500 });
+      }
+
+      // 把新插入的主题也加到map里
+      (insertedThemes || []).forEach(theme => {
+        existingThemeMap.set(theme.title, theme);
+      });
+    }
+
+    // 现在所有主题都在existingThemeMap里了
+    const allThemes = new Map(
+      templates.map(tpl => {
+        const theme = existingThemeMap.get(tpl.title);
+        return [tpl.title, theme];
+      }).filter(([_, theme]) => theme !== undefined) as Array<[string, any]>
+    );
+
+    // 【优化3】批量查询哪些主题已经有任务了，避免N次count查询
+    const allThemeIds = Array.from(allThemes.values()).map(t => t.id);
+    const { data: existingTasks } = await supabase
+      .from("tasks")
+      .select("theme_id")
+      .in("theme_id", allThemeIds);
+
+    const themesWithTasks = new Set(
+      (existingTasks || []).map(task => task.theme_id)
+    );
+
+    // 【优化4】准备批量插入所有任务
+    const allTasksToInsert: any[] = [];
     const results: Array<{ title: string; themeId: string; task_count: number }> = [];
 
     for (const tpl of templates) {
-      // 1) 查找是否已有同名主题（避免重复创建）
-      const { data: existingTheme } = await supabase
-        .from("themes")
-        .select("id, task_count")
-        .eq("creator_id", userId)
-        .eq("title", tpl.title)
-        .maybeSingle();
+      const theme = allThemes.get(tpl.title);
+      if (!theme) continue;
 
-      let themeId: string | null = existingTheme?.id ?? null;
-      if (!themeId) {
-        const { data: created, error: insertThemeErr } = await supabase
-          .from("themes")
-          .insert({
-            title: tpl.title,
-            description: tpl.description ?? null,
-            creator_id: userId,
-            is_public: false,
-            task_count: (tpl.tasks?.length ?? 0),
-          })
-          .select("id")
-          .single();
-        if (insertThemeErr) {
-          return NextResponse.json({ error: insertThemeErr.message }, { status: 500 });
-        }
-        themeId = created!.id;
-      }
+      const themeId = theme.id;
+      const taskCount = tpl.tasks?.length ?? 0;
 
-      // 2) 若该主题下还没有任务，则批量插入
-      const { count } = await supabase
-        .from("tasks")
-        .select("*", { count: "exact", head: true })
-        .eq("theme_id", themeId);
-
-      if ((count ?? 0) === 0) {
-        const rows = (tpl.tasks ?? []).map((desc, idx) => ({
-          theme_id: themeId!,
+      // 如果该主题还没有任务，准备插入
+      if (!themesWithTasks.has(themeId) && taskCount > 0) {
+        const tasksForTheme = tpl.tasks.map((desc, idx) => ({
+          theme_id: themeId,
           description: desc,
           type: "interaction",
           order_index: idx,
           is_ai_generated: false,
         }));
-        if (rows.length > 0) {
-          const { error: insertTasksErr } = await supabase.from("tasks").insert(rows);
-          if (insertTasksErr) {
-            return NextResponse.json({ error: insertTasksErr.message }, { status: 500 });
-          }
-        }
+        allTasksToInsert.push(...tasksForTheme);
       }
 
-      // 3) 更新主题的任务数量（与实际行数一致）
-      const { count: newCount } = await supabase
-        .from("tasks")
-        .select("*", { count: "exact", head: true })
-        .eq("theme_id", themeId);
-      await supabase.from("themes").update({ task_count: newCount ?? 0 }).eq("id", themeId);
+      results.push({
+        title: tpl.title,
+        themeId: themeId,
+        task_count: taskCount
+      });
+    }
 
-      results.push({ title: tpl.title, themeId: themeId!, task_count: newCount ?? 0 });
+    // 【优化5】一次性批量插入所有任务，而不是循环插入
+    if (allTasksToInsert.length > 0) {
+      const { error: insertTasksErr } = await supabase
+        .from("tasks")
+        .insert(allTasksToInsert);
+
+      if (insertTasksErr) {
+        return NextResponse.json({ error: insertTasksErr.message }, { status: 500 });
+      }
     }
 
     return NextResponse.json({ ok: true, results });
