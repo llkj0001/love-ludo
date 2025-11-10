@@ -41,18 +41,23 @@ export default async function LobbyRoomPage({ params }: Params) {
   const bothReady = !!(room.player1_theme_id && room.player2_theme_id);
 
   return (
-    <div className="max-w-md mx-auto min-h-svh flex flex-col p-6 pb-24">
+    <div className="max-w-md mx-auto h-svh flex flex-col">
       <RoomWatcher roomId={room.id} status={room.status} />
 
-      <div className="flex items-center justify-between mb-6 pt-4">
-        <Link href="/lobby" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
-          <ArrowLeft className="w-5 h-5" />
-        </Link>
-        <h2 className="text-xl font-bold">房间详情</h2>
-        <div className="w-10" />
+      {/* 【布局优化】统一顶部导航样式，固定高度 */}
+      <div className="flex-shrink-0 px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between h-10">
+          <Link href="/lobby" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
+            <ArrowLeft className="w-5 h-5" />
+          </Link>
+          <h2 className="text-xl font-bold">房间详情</h2>
+          <div className="w-10" />
+        </div>
       </div>
 
-      <div className="space-y-6">
+      {/* 可滚动内容区域 */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+        <div className="space-y-6 pt-6">
         <div className="glass rounded-2xl p-6">
           <div className="flex items-center space-x-2 mb-4">
             <div className="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center">
@@ -142,6 +147,7 @@ export default async function LobbyRoomPage({ params }: Params) {
             <p className="text-sm text-gray-500 mt-1">仅房间参与者可以设置主题与开始游戏。</p>
           </div>
         )}
+        </div>
       </div>
     </div>
   );

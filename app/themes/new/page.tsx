@@ -8,9 +8,9 @@ import { ArrowLeft } from "lucide-react";
 export default function NewThemePage() {
   return (
     <div className="max-w-md mx-auto h-svh flex flex-col">
-      {/* 顶部固定区域 */}
+      {/* 【布局优化】统一顶部导航样式，固定高度 */}
       <div className="flex-shrink-0 px-6 pt-6 pb-4">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex items-center justify-between h-10">
           <Link href="/themes" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
             <ArrowLeft className="w-5 h-5" />
           </Link>

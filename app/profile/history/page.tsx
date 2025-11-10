@@ -43,18 +43,21 @@ export default async function GameHistoryPage() {
   const nicknameMap = new Map((profiles ?? []).map(p => [p.id, p.nickname]));
 
   return (
-    <div className="max-w-md mx-auto min-h-svh flex flex-col pb-24">
-      <div className="gradient-primary px-6 pt-6 pb-10 rounded-b-3xl">
-        <div className="flex items-center justify-between mb-6">
-          <Link href="/profile" className="text-white/80 hover:text-white">
-            ← 返回
+    <div className="max-w-md mx-auto h-svh flex flex-col">
+      {/* 【布局优化】统一顶部导航样式，固定高度 */}
+      <div className="flex-shrink-0 px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between h-10">
+          <Link href="/profile" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
+            <ArrowLeft className="w-5 h-5" />
           </Link>
           <h2 className="text-xl font-bold">游戏记录</h2>
-          <div className="w-12" />
+          <div className="w-10" />
         </div>
       </div>
 
-      <div className="px-6 mt-6 space-y-3">
+      {/* 可滚动内容区域 */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-6 pb-24">
+        <div className="space-y-3 pt-6">
         {records.length === 0 ? (
           <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur p-8 text-center">
             <p className="text-gray-400">暂无游戏记录</p>
@@ -147,6 +150,7 @@ export default async function GameHistoryPage() {
             );
           })
         )}
+        </div>
       </div>
     </div>
   );

@@ -31,15 +31,14 @@ export default async function ThemeDetailPage({ params }: Params) {
 
   return (
     <div className="max-w-md mx-auto h-svh flex flex-col">
-      {/* 顶部固定区域 */}
-      <div className="flex-shrink-0 glass px-6 pt-4 pb-6 rounded-b-3xl">
-        <div className="flex items-center justify-between mb-6">
-          <Link href="/themes" className="text-white/80 hover:text-white flex items-center space-x-2">
+      {/* 【布局优化】统一顶部导航样式，固定高度 */}
+      <div className="flex-shrink-0 px-6 pt-6 pb-4">
+        <div className="flex items-center justify-between h-10">
+          <Link href="/themes" className="w-10 h-10 glass rounded-xl flex items-center justify-center hover:bg-white/10 transition-all">
             <ArrowLeft className="w-5 h-5" />
-            <span>返回</span>
           </Link>
           <h2 className="text-xl font-bold">主题管理</h2>
-          <div className="w-16" />
+          <div className="w-10" />
         </div>
       </div>
 
